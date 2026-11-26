@@ -12,7 +12,6 @@ FEATURES = ["n", "z_count", "cx_count", "depth", "n_ops", "num_meas",
 
 
 def features(circuito, backend):
-    """Mesmas 12 colunas do dataset (circuito NÃO transpilado, com medições)."""
     ops = circuito.count_ops()
     q = backend.num_qubits - 1                     
     props = backend.target.qubit_properties[q]
@@ -49,6 +48,38 @@ def avaliar_backend(circuito, backend, modelo, limiar, metrica="hellinger_fideli
     return backend if aprovado else None
 
 
+def get_best_backend_estimation(circuito, backends, modelo, limiar, metrica="hellinger_fidelity"):
+    if metrica not in ("error_total", "hellinger_fidelity"):
+        raise ValueError("metrica deve ser 'error_total' ou 'hellinger_fidelity'")
+
+    aprovados = []
+    for backend in backends:
+        X = features(circuito, backend)
+        if X.isna().any(axis=None):
+            print(f"{backend.name}: calibração incompleta -> ignorado")
+            continue
+
+        valor = float(np.clip(modelo.predict(X)[0], 0, 1))
+        if metrica == "error_total":
+            aprovado = valor <= limiar
+        else:
+            aprovado = valor >= limiar
+
+        print(f"{backend.name}: {metrica} previsto = {valor:.3f} (limiar {limiar}) -> "
+              f"{'aceito' if aprovado else 'rejeitado'}")
+        if aprovado:
+            aprovados.append((valor, backend))
+
+    if not aprovados:
+        return None
+
+    # melhor = menor erro ou maior fidelidade
+    escolher = min if metrica == "error_total" else max
+    valor, melhor = escolher(aprovados, key=lambda t: t[0])
+    print(f"-> melhor: {melhor.name} ({metrica} = {valor:.3f})")
+    return melhor
+
+
 if __name__ == "__main__":
  
 
@@ -81,3 +112,14 @@ if __name__ == "__main__":
         print("Backend não escolhido.")
     else:
         print(f"{backend.name} escolhido")
+
+    print("============================== ESCOLHER O MELHOR BACKEND PARA AQUELE CIRCUITO =======================")
+
+    from qiskit_ibm_runtime.fake_provider import FakeMarrakesh, FakePittsburgh, FakeCusco, FakeAachen, FakeBrussels, FakeFez, FakeGeneva, FakeKawasaki, FakeKingston, FakeKyiv, FakeKyoto
+    
+    backends = [FakeMarrakesh(), FakePittsburgh(), FakeCusco(), FakeAachen(), FakeBrussels(), FakeFez(), FakeGeneva(), FakeKawasaki(), FakeKingston(), FakeKyiv(), FakeKyoto()]
+
+    best_backend = get_best_backend_estimation(circuito, backends, modelo, limiar, metrica)
+
+    print(f"O melhor backend é {best_backend.name}.")
+    
