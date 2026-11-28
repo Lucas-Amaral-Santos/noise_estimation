@@ -1,3 +1,4 @@
+import os
 
 import joblib
 import numpy as np
@@ -85,7 +86,7 @@ if __name__ == "__main__":
 
     service = QiskitRuntimeService(
         channel='ibm_quantum_platform',
-        token='GGhRMuGWLSBRnUB38rXOVElw5GsmTiT-0Q-bNEnHijxq',
+        token=os.environ["IBM_QUANTUM_TOKEN"],
     )
     backend = service.backend("ibm_marrakesh")   
 

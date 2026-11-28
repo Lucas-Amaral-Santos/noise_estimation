@@ -58,7 +58,11 @@ pip install -r requirements.txt
 ```
 
 Then open `previsao_erro_circuitos_SLP_MLP.ipynb` to reproduce the models and figures.
-To run on real hardware you need an IBM Quantum account and API key.
+To run on real hardware you need an IBM Quantum account. Set your API key as an environment variable:
+
+```bash
+export IBM_QUANTUM_TOKEN="your-api-key"     # Windows: set IBM_QUANTUM_TOKEN=your-api-key
+```
 
 ## Tech stack
 

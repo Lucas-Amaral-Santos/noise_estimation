@@ -1,3 +1,4 @@
+import os
 
 from qiskit_ibm_runtime.fake_provider import FakeMarrakesh, FakePittsburgh, FakeCusco, FakeAachen, FakeBrussels, FakeFez, FakeGeneva, FakeKawasaki, FakeKingston, FakeKyiv, FakeKyoto
 from qiskit_ibm_runtime import QiskitRuntimeService
@@ -13,7 +14,7 @@ from qiskit.circuit.random import random_circuit
 
 service = QiskitRuntimeService(
     channel='ibm_quantum_platform',
-    token='GGhRMuGWLSBRnUB38rXOVElw5GsmTiT-0Q-bNEnHijxq',
+    token=os.environ["IBM_QUANTUM_TOKEN"],
 )
 
 backends = [FakeMarrakesh(), FakePittsburgh(), FakeCusco(), FakeAachen(), FakeBrussels(), FakeFez(), FakeGeneva(), FakeKawasaki(), FakeKingston(), FakeKyiv(), FakeKyoto()]

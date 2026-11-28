@@ -81,8 +81,4 @@ typing_extensions==4.16.0
 tzdata==2026.5
 urllib3==2.8.0
 wcwidth==0.9.3
-<<<<<<< HEAD
 websocket-client==1.9.2
-=======
-websocket-client==1.9.2
->>>>>>> 42ade2c5359271d125f03ca58cbd6f59f769f269
